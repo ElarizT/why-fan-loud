@@ -1,0 +1,152 @@
+MainScreen {
+    layout: vertical;
+    background: $background;
+}
+
+#title {
+    height: 1;
+    padding: 0 2;
+    background: $panel;
+}
+
+#title.dry-run {
+    background: $warning;
+    color: $background;
+}
+
+#scoreboard {
+    height: 3;
+    padding: 1 1 0 1;
+}
+
+.gauge {
+    width: 1fr;
+    height: 2;
+    padding: 0 1;
+}
+
+#verdict {
+    height: 1;
+    margin: 1 0 0 0;
+    padding: 0 2;
+}
+
+#totals {
+    height: 1;
+    padding: 0 2;
+}
+
+TabbedContent {
+    height: 1fr;
+    margin: 1 0 0 0;
+}
+
+ContentSwitcher {
+    height: 1fr;
+}
+
+TabPane {
+    height: 1fr;
+    padding: 0;
+}
+
+Tab {
+    padding: 0 2;
+}
+
+.status {
+    height: 1;
+    padding: 0 2;
+    color: $text-muted;
+}
+
+DataTable {
+    height: 1fr;
+    margin: 0 1;
+    background: $background;
+    scrollbar-size-vertical: 1;
+}
+
+DataTable:focus {
+    background-tint: transparent;
+}
+
+DataTable > .datatable--header {
+    background: $background;
+    color: $accent;
+    text-style: bold;
+}
+
+DataTable > .datatable--odd-row {
+    background: $background;
+}
+
+DataTable > .datatable--even-row {
+    background: $surface;
+}
+
+DataTable > .datatable--cursor, DataTable:focus > .datatable--cursor {
+    background: $primary 35%;
+    color: $foreground;
+    text-style: bold;
+}
+
+DataTable > .datatable--hover {
+    background: $primary 15%;
+}
+
+.detail {
+    height: 3;
+    margin: 0 1;
+    padding: 0 1;
+    border-left: thick $primary;
+    background: $surface;
+}
+
+#docker {
+    height: 1;
+    padding: 0 2;
+    color: $secondary;
+}
+
+Footer {
+    background: $panel;
+}
+
+ConfirmScreen {
+    align: center middle;
+    background: $background 70%;
+}
+
+#dialog {
+    width: 78;
+    max-width: 94%;
+    height: auto;
+    max-height: 90%;
+    padding: 1 2;
+    background: $surface;
+    border: round $error;
+}
+
+#dialog.dry-run {
+    border: round $warning;
+}
+
+#dialog-title {
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#dialog-body {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#dialog-buttons {
+    height: auto;
+    align-horizontal: right;
+}
+
+#dialog-buttons Button {
+    margin-left: 2;
+}
