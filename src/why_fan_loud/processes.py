@@ -61,6 +61,9 @@ _SPECIFIC: tuple[tuple[re.Pattern[str], Tool], ...] = tuple(
         (r"^vite$", "vite", "Node/Vite server", _SERVER_HINT),
         (r"^next(-server)?$", "next", "Next.js server", _SERVER_HINT),
         (r"^(uvicorn|gunicorn|hypercorn)$", "uvicorn", "Uvicorn/ASGI server", _SERVER_HINT),
+        # manage.py also runs migrate and friends, so the label stops at Django.
+        (r"^manage$", "django", "Django", "Django project command. Check what it is doing first."),
+        (r"^flask$", "flask", "Flask server", _SERVER_HINT),
         (r"^(pytest|py\.test)$", "pytest", "Pytest run", "Test run. Safe to stop."),
         (r"^(rails|puma)$", "ruby", "Rails/Puma server", _SERVER_HINT),
         (
