@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "why-fan-loud"
+version = "0.1.0"
+description = "See in plain English what dev junk is eating your CPU, RAM and SSD, and clean it up in one keypress."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["tui", "developer-tools", "cleanup", "node_modules", "processes", "textual"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Monitoring",
+  "Topic :: Utilities",
+]
+dependencies = [
+  "psutil>=6.0",
+  "rich>=13.7",
+  "textual>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ElarizT/why-fan-loud"
+Issues = "https://github.com/ElarizT/why-fan-loud/issues"
+
+[project.scripts]
+why-fan-loud = "why_fan_loud.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/why_fan_loud"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
