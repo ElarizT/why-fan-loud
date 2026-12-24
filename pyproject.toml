@@ -40,6 +40,9 @@ dev = ["pytest>=8"]
 [tool.hatch.build.targets.wheel]
 packages = ["src/why_fan_loud"]
 
+[tool.hatch.build.targets.sdist]
+exclude = ["/docs", "/.github"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
