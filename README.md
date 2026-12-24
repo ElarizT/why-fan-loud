@@ -11,12 +11,12 @@ Your laptop sounds like a hair dryer. This terminal app tells you which dev junk
 With [uv](https://docs.astral.sh/uv/), nothing to install or clone:
 
 ```sh
-uvx --from git+https://github.com/ElarizT/why-fan-loud why-fan-loud --dry-run
+uvx why-fan-loud --dry-run
 ```
 
 `--dry-run` is practice mode: kills and deletes are only simulated. Drop it when you trust the app.
 
-To keep it, use `uv tool install git+https://github.com/ElarizT/why-fan-loud`, or `pipx install` with the same address. You need Python 3.11 or newer, on macOS or Linux.
+To keep it, use `uv tool install why-fan-loud` or `pipx install why-fan-loud`. You need Python 3.11 or newer, on macOS or Linux.
 
 | Command | What it does |
 | --- | --- |
