@@ -34,14 +34,17 @@ jobs:
       - run: pytest -ra
       - name: Find a real dev server and a real cache folder
         if: ${{ !cancelled() }} # show both results even when a test fails
+        timeout-minutes: 3
         run: |
           mkdir -p "$RUNNER_TEMP/code/shop/node_modules/left-pad"
           echo '{"name": "shop"}' > "$RUNNER_TEMP/code/shop/package.json"
           head -c 5000000 /dev/zero > "$RUNNER_TEMP/code/shop/node_modules/left-pad/index.js"
           cd "$RUNNER_TEMP/code/shop"
-          python -m http.server 5173 &
+          # Not http.server: it looks up the host name first, which took over a minute on macOS.
+          echo 'import socket, time; s = socket.create_server(("127.0.0.1", 5173)); open("ready", "w"); time.sleep(300)' > server.py
+          python server.py &
           server=$!
-          curl -s -o /dev/null --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:5173/
+          until [ -e ready ]; do sleep 0.2; done
           why-fan-loud --scan --path "$RUNNER_TEMP/code" | tee "$RUNNER_TEMP/scan.txt"
           kill "$server"
           grep -q ":5173" "$RUNNER_TEMP/scan.txt"
