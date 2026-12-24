@@ -39,7 +39,7 @@ The mouse works too: click rows, tabs, buttons and the hints at the bottom.
 
 ## What it finds
 
-**Dev processes.** Node, Vite, Next.js, Bun, Deno, Python, Uvicorn, pytest, MCP servers, Claude Code, Docker, Cargo, Go, Java and Ruby, plus anything of yours that uses more than 250 MB RAM or 25% of a CPU core. Each one gets a sentence, such as `Node/Vite server on :5173 in ~/code/foo · idle 2d`.
+**Dev processes.** Node, Vite, Next.js, Bun, Deno, Python, Uvicorn, pytest, MCP servers, Claude Code, Docker, Cargo, Go, Java and Ruby, plus anything of yours that uses more than 250 MB RAM or 25% of a CPU core. Browsers and other apps come last, unless they are the busy ones. Each one gets a sentence, such as `Node/Vite server on :5173 in ~/code/foo · idle 2d`.
 
 **Disk hogs.** `node_modules`, `.venv`, `venv`, `target`, `.next`, `dist`, `build`, `__pycache__`, `.pytest_cache` and `.ruff_cache`, biggest first, with their age: `1.4 GB · untouched 47 days`. If Docker is running, you also see how much space it could give back. Docker is only reported on, never cleaned.
 

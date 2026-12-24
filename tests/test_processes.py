@@ -42,6 +42,14 @@ HOUR, DAY = 3600, 86400
         ("node", ["node", "/a/node_modules/@modelcontextprotocol/server-x/dist/index.js"], "mcp", None),
         ("uvx", ["uvx", "mcp-server-git"], "mcp", "MCP server (mcp-server-git)"),
         ("claude", ["claude", "--resume"], "claude", "Claude Code agent"),
+        # The desktop app runs Claude Code sessions from a bundle that is also called claude.app.
+        (
+            "claude",
+            ["/Users/me/Library/Application Support/Claude/claude-code/2.1.0/claude.app/Contents/MacOS/claude"],
+            "claude",
+            "Claude Code agent",
+        ),
+        ("Claude", ["/Applications/Claude.app/Contents/MacOS/Claude"], "claude", "Claude desktop app"),
         ("node", ["node", "/x/node_modules/@anthropic-ai/claude-code/cli.js"], "claude", "Claude Code agent"),
         ("com.docker.backend", ["/Applications/Docker.app/Contents/MacOS/com.docker.backend"], "docker", None),
         ("cargo", ["cargo", "build"], "cargo", "cargo build"),
@@ -118,6 +126,20 @@ def test_order_is_hottest_first_then_biggest():
         make_info(pid=1004, cpu=3.0, rss=500),
     ]
     assert [info.pid for info in by_impact(infos)] == [1003, 1002, 1004, 1001]
+
+
+def test_other_apps_come_after_dev_tools_unless_they_are_busy():
+    infos = [
+        make_info(pid=1001, rss=900, is_dev=False),  # a browser using a lot of RAM
+        make_info(pid=1002, rss=10),
+        make_info(pid=1003, rss=1, cpu=80.0, is_dev=False),
+    ]
+    assert [info.pid for info in by_impact(infos)] == [1003, 1002, 1001]
+
+
+def test_summary_leaves_out_macos_app_containers():
+    info = make_info(cwd=os.path.expanduser("~/Library/Containers/com.docker.docker/Data"))
+    assert info.summary() == "Node/Vite server on :5173 · idle 2d"
 
 
 # -- safety guards ----------------------------------------------------------- #

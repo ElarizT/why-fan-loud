@@ -385,7 +385,7 @@ class MainScreen(Screen[None]):
         if procs:
             total = human_bytes(sum(info.rss for info in procs))
             status.append(f"{plural(len(procs), 'process', 'processes')} using {total} RAM")
-            status.append("  ·  busiest first, then biggest", style=DIM)
+            status.append("  ·  busy first, then dev tools, then other apps", style=DIM)
         else:
             status.append(nothing_found(), style=GOOD)
         self.query_one("#proc-status", Static).update(status)
