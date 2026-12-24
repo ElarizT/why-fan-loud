@@ -27,6 +27,7 @@ from why_fan_loud.processes import (
     ProcInfo,
     StopResult,
     StopStatus,
+    nothing_found,
     stop_process,
 )
 from why_fan_loud.system import read_stats, verdict
@@ -182,6 +183,7 @@ class MainScreen(Screen[None]):
         self.scan_seconds = 0.0
         self.folders_seen = 0
         self.caches_changed = False
+        self.auto_selected: str | None = None
         self.deleting: str | None = None
         self.frame = 0
 
@@ -385,7 +387,7 @@ class MainScreen(Screen[None]):
             status.append(f"{plural(len(procs), 'process', 'processes')} using {total} RAM")
             status.append("  ·  busiest first, then biggest", style=DIM)
         else:
-            status.append("No dev processes running. Nothing to kill here.", style=GOOD)
+            status.append(nothing_found(), style=GOOD)
         self.query_one("#proc-status", Static).update(status)
         self.tabs.get_tab("procs").label = f"Dev processes ({len(procs)})"
         self._refresh_proc_detail()
@@ -580,6 +582,7 @@ class MainScreen(Screen[None]):
     def _start_scan(self) -> None:
         self.scan_id += 1
         self.caches.clear()
+        self.auto_selected = selected_key(self.cache_table)
         self.scanning = True
         self.folders_seen = 0
         self.cache_table.loading = True
@@ -618,16 +621,24 @@ class MainScreen(Screen[None]):
         """Show scan results in batches; redrawing for every single find would stutter."""
         if self.caches_changed:
             self.caches_changed = False
-            self.cache_table.loading = False
-            self._show_caches()
+            self._show_scan_results()
+
+    def _show_scan_results(self) -> None:
+        """Keep the biggest folder selected while results stream in, until the user picks a row."""
+        table = self.cache_table
+        untouched_by_user = selected_key(table) == self.auto_selected
+        table.loading = False
+        self._show_caches()
+        if untouched_by_user:
+            table.move_cursor(row=0)
+            self.auto_selected = selected_key(table)
 
     @on(ScanFinished)
     def _scan_finished(self, event: ScanFinished) -> None:
         if event.scan_id == self.scan_id:
             self.scanning = False
             self.scan_seconds = event.seconds
-            self.cache_table.loading = False
-            self._show_caches()
+            self._show_scan_results()
 
     @on(DockerChecked)
     def _docker_checked(self, event: DockerChecked) -> None:

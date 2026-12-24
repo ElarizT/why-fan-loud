@@ -16,6 +16,7 @@ from why_fan_loud.processes import (
     by_impact,
     classify,
     describe_activity,
+    nothing_found,
     stop_process,
 )
 
@@ -156,6 +157,13 @@ def test_guard_refuses(pid, uids, name, why):
 def test_guard_refuses_root_even_when_run_as_root():
     root_guard = Guard(uid=0, own_pid=100, ancestors=frozenset())
     assert "root" in root_guard.refusal(4242, (0, 0, 0), "node")
+
+
+def test_root_is_told_why_the_list_is_empty(monkeypatch):
+    monkeypatch.setattr(os, "getuid", lambda: 0)
+    assert "normal user" in nothing_found()
+    monkeypatch.setattr(os, "getuid", lambda: ME)
+    assert "No dev processes" in nothing_found()
 
 
 @pytest.mark.parametrize(

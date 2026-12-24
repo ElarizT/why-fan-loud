@@ -12,7 +12,7 @@ from rich.text import Text
 
 from why_fan_loud.caches import CacheDir, by_size, scan
 from why_fan_loud.docker import docker_usage
-from why_fan_loud.processes import ProcessMonitor, ProcInfo
+from why_fan_loud.processes import ProcessMonitor, ProcInfo, nothing_found
 from why_fan_loud.system import read_stats, verdict
 from why_fan_loud.text import clean, human_bytes, human_duration, tilde, untouched
 
@@ -86,7 +86,7 @@ def print_report(root: str) -> None:
         ram = human_bytes(sum(info.rss for info in procs))
         out.print(f"{len(procs)} process{'' if len(procs) == 1 else 'es'} using {ram} RAM")
     else:
-        out.print("Dev processes: none running")
+        out.print(nothing_found())
     out.print()
 
     if caches:

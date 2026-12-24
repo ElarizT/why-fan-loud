@@ -18,6 +18,14 @@ from why_fan_loud.text import clean, human_bytes, human_duration, shorten_path, 
 HEAVY_RSS = 250 * 1024**2
 HEAVY_CPU = 25.0
 
+
+def nothing_found() -> str:
+    """Why the process list is empty, without hiding that root sees nothing by design."""
+    if os.getuid() == 0:
+        return "You are root, and root's processes are never listed. Run this as your normal user."
+    return "No dev processes running. Nothing to kill here."
+
+
 # --------------------------------------------------------------------------- #
 # Classification: which dev tool is this?
 # --------------------------------------------------------------------------- #

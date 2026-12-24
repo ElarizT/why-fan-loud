@@ -193,6 +193,29 @@ def test_the_busiest_process_is_selected_at_launch(root, monkeypatch):
     drive(root, scenario)
 
 
+def test_the_biggest_folder_starts_selected_even_when_found_last(root):
+    async def scenario(app, pilot):
+        main = app.screen
+        everything = dict(main.caches)
+        main.caches = {path: cache for path, cache in everything.items() if "[small]" in path}
+        main._show_scan_results()
+        assert "[small]" in main._selected_cache().path
+        main.caches = everything
+        main._show_scan_results()
+        assert "big" in main._selected_cache().path
+
+        await pilot.press("tab", "down")
+        await pilot.pause()
+        main._show_scan_results()
+        assert "[small]" in main._selected_cache().path  # the user's own choice stays
+
+        await pilot.press("r")
+        await until(pilot, lambda: not main.scanning)
+        assert "big" in main._selected_cache().path
+
+    drive(root, scenario)
+
+
 def test_small_terminal_does_not_crash(root):
     async def run():
         app = FanLoudApp(root)
