@@ -1,0 +1,18 @@
+name: It missed a tool or a cache folder
+description: A dev process with the wrong name, or a junk folder it does not know
+labels: [enhancement]
+body:
+  - type: textarea
+    id: missing
+    attributes:
+      label: What should it recognise?
+      description: For a process, paste its command line. For a folder, give its name and what creates it.
+      placeholder: "php artisan serve, should say: Laravel server"
+    validations:
+      required: true
+  - type: textarea
+    id: safe
+    attributes:
+      label: Is it safe to stop or delete, and how do you get it back?
+    validations:
+      required: true

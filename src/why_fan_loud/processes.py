@@ -168,7 +168,9 @@ def classify(name: str, cmdline: Sequence[str]) -> Tool | None:
     script = _script(argv, program)
     names = [program] + ([_script_name(script)] if script else [])
 
-    if argv and ".app/contents/" in argv[0].lower() and program == "claude":
+    # Case matters: the app is Claude.app/…/Claude, but the Claude Code sessions it starts
+    # are claude.app/…/claude, and those may be in the middle of a task.
+    if argv and argv[0].endswith(".app/Contents/MacOS/Claude"):
         return Tool("claude", "Claude desktop app", "The Claude app itself. Quit it from its menu.")
 
     for pattern, tool in _SPECIFIC:
@@ -380,7 +382,9 @@ class ProcInfo:
         if self.ports:
             head += f" on {' '.join(f':{port}' for port in self.ports[:2])}"
         tail = f" · {self.activity}"
-        where = clean(tilde(self.cwd)) if self.cwd not in ("", "/") else ""
+        # macOS starts sandboxed apps in a private folder that says nothing about a project.
+        hidden = self.cwd in ("", "/") or "/Library/Containers/" in self.cwd
+        where = "" if hidden else clean(tilde(self.cwd))
         if not where:
             text = head + tail
         else:
@@ -455,9 +459,16 @@ class ProcessMonitor:
 
 
 def by_impact(infos: Iterable[ProcInfo]) -> list[ProcInfo]:
-    """Busy processes first, hottest on top; then everything else by RAM."""
+    """Busy processes first, hottest on top; then dev tools by RAM; then other apps by RAM."""
     return sorted(
-        infos, key=lambda info: (not info.is_busy, -info.cpu if info.is_busy else 0, -info.rss, info.pid)
+        infos,
+        key=lambda info: (
+            not info.is_busy,
+            -info.cpu if info.is_busy else 0,
+            not info.is_dev and not info.is_busy,
+            -info.rss,
+            info.pid,
+        ),
     )
 
 

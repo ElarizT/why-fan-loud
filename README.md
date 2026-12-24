@@ -1,24 +1,22 @@
 # why-fan-loud
 
+[![CI](https://github.com/ElarizT/why-fan-loud/actions/workflows/ci.yml/badge.svg)](https://github.com/ElarizT/why-fan-loud/actions/workflows/ci.yml)
+
 Your laptop sounds like a hair dryer. This terminal app tells you which dev junk is to blame, in plain English, and lets you clean it up with one key.
 
-![why-fan-loud listing dev servers, with a runaway pytest at the top](docs/screenshot.png)
+![Killing a runaway pytest, then deleting an old node_modules folder](https://raw.githubusercontent.com/ElarizT/why-fan-loud/main/docs/demo.gif)
 
-```
-Why is your fan loud? Pytest run (PID 1655) is using 100% of a CPU core
-```
+## Try it
 
-## Run it
-
-You need Python 3.11 or newer, on macOS or Linux.
+With [uv](https://docs.astral.sh/uv/), nothing to install or clone:
 
 ```sh
-git clone https://github.com/ElarizT/why-fan-loud
-cd why-fan-loud
-uv run why-fan-loud
+uvx --from git+https://github.com/ElarizT/why-fan-loud why-fan-loud --dry-run
 ```
 
-Without uv: `pip install -e .`, then `why-fan-loud`.
+`--dry-run` is practice mode: kills and deletes are only simulated. Drop it when you trust the app.
+
+To keep it, use `uv tool install git+https://github.com/ElarizT/why-fan-loud`, or `pipx install` with the same address. You need Python 3.11 or newer, on macOS or Linux.
 
 | Command | What it does |
 | --- | --- |
@@ -41,7 +39,7 @@ The mouse works too: click rows, tabs, buttons and the hints at the bottom.
 
 ## What it finds
 
-**Dev processes.** Node, Vite, Next.js, Bun, Deno, Python, Uvicorn, pytest, MCP servers, Claude Code, Docker, Cargo, Go, Java and Ruby, plus anything of yours that uses more than 250 MB RAM or 25% of a CPU core. Each one gets a sentence, such as `Node/Vite server on :5173 in ~/code/foo · idle 2d`.
+**Dev processes.** Node, Vite, Next.js, Bun, Deno, Python, Uvicorn, pytest, MCP servers, Claude Code, Docker, Cargo, Go, Java and Ruby, plus anything of yours that uses more than 250 MB RAM or 25% of a CPU core. Browsers and other apps come last, unless they are the busy ones. Each one gets a sentence, such as `Node/Vite server on :5173 in ~/code/foo · idle 2d`.
 
 **Disk hogs.** `node_modules`, `.venv`, `venv`, `target`, `.next`, `dist`, `build`, `__pycache__`, `.pytest_cache` and `.ruff_cache`, biggest first, with their age: `1.4 GB · untouched 47 days`. If Docker is running, you also see how much space it could give back. Docker is only reported on, never cleaned.
 
@@ -57,20 +55,23 @@ Every kill and delete asks first, and every check runs again right before it act
 
 No telemetry and no network calls. It only asks your local `docker` and `git` commands.
 
+## How it compares
+
+- **Activity Monitor, `htop`, `btop`** show every process on the machine. This shows only your own dev tools and heavy programs, and says what each one is, which port it holds and which project it belongs to.
+- **[npkill](https://www.npmjs.com/package/npkill)** is a great disk cleaner, with more folder types and multi-select. It does not look at running processes. If disk space is all you need, use npkill.
+
 ## Good to know
 
 - **"Idle" is an estimate.** No operating system records when a process last did something. `idle 2d` means it is doing nothing now and has averaged under 0.5% CPU since it started two days ago.
 - **Sizes are what you get back.** pnpm and uv hard-link files from a shared store. Those files are left out, because deleting the folder would not free them. On macOS, files cloned by APFS cannot be told apart, so the real gain there can be smaller.
 - **Do not use `sudo`.** Processes owned by root are always refused, so running as root shows no processes at all.
 
-## Development
+## Contributing
 
-```sh
-uv run pytest
-```
+Does it call your dev server just "Node", or miss a cache folder you know is junk? Both are usually a change of a few lines plus a test. [CONTRIBUTING.md](https://github.com/ElarizT/why-fan-loud/blob/main/CONTRIBUTING.md) shows where, and the [good first issues](https://github.com/ElarizT/why-fan-loud/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are ready to pick up.
 
-Run the tests as a normal user. As root, the tests that stop real processes are skipped.
+If it quiets your fan, a star helps other people find it.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/ElarizT/why-fan-loud/blob/main/LICENSE)

@@ -44,7 +44,10 @@ _SYSTEM_DIRS = frozenset({
     "/snap", "/sys", "/usr", "/var", "/Applications", "/Library", "/System", "/Volumes", "/cores",
     "/private",
 })  # fmt: skip
-_NEVER_A_ROOT = ("/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/proc", "/sbin", "/sys", "/usr", "/System")
+_NEVER_A_ROOT = (
+    "/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/proc", "/sbin", "/sys", "/usr",
+    "/Applications", "/Library", "/System", "/private/etc",  # macOS; /etc is a link to the last one
+)  # fmt: skip
 _HOME_SKIPS = ("Library", "Applications", "snap", "go/pkg")
 _BUNDLE_SUFFIXES = (".app", ".framework", ".photoslibrary")
 
@@ -148,7 +151,7 @@ def _has_committed_files(path: str) -> bool:
 
 
 def _skipped_paths() -> set[str]:
-    home = str(Path.home())
+    home = os.path.realpath(Path.home())  # the scan walks real paths, so compare with those
     return set(_SYSTEM_DIRS) | {os.path.join(home, name) for name in _HOME_SKIPS}
 
 
