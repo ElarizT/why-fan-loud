@@ -197,16 +197,21 @@ def test_the_biggest_folder_starts_selected_even_when_found_last(root):
     async def scenario(app, pilot):
         main = app.screen
         everything = dict(main.caches)
+
+        # A new scan has found one small folder when a resize redraws the table.
+        main.cache_table.clear()
+        main.auto_selected = None
         main.caches = {path: cache for path, cache in everything.items() if "[small]" in path}
-        main._show_scan_results()
+        main._show_caches()
         assert "[small]" in main._selected_cache().path
         main.caches = everything
-        main._show_scan_results()
+        main.post_message(app_module.ScanFinished(main.scan_id, 0.1))
+        await pilot.pause()
         assert "big" in main._selected_cache().path
 
         await pilot.press("tab", "down")
         await pilot.pause()
-        main._show_scan_results()
+        main._show_caches()
         assert "[small]" in main._selected_cache().path  # the user's own choice stays
 
         await pilot.press("r")

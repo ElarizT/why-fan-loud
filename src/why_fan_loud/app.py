@@ -403,6 +403,8 @@ class MainScreen(Screen[None]):
 
     def _show_caches(self) -> None:
         table = self.cache_table
+        # Keep the biggest folder selected while results stream in, until the user picks a row.
+        user_picked = selected_key(table) != self.auto_selected
         layout = self._layout(table, self.CACHE_COLUMNS, flexible=2)
         width = layout[2][1]
         rows: list[Row] = []
@@ -420,6 +422,9 @@ class MainScreen(Screen[None]):
                 ],
             ))  # fmt: skip
         self._fill(table, layout, rows)
+        if not user_picked:
+            table.move_cursor(row=0)
+            self.auto_selected = selected_key(table)
         self._refresh_cache_status()
         self._refresh_cache_detail()
         self.refresh_bindings()
@@ -621,24 +626,16 @@ class MainScreen(Screen[None]):
         """Show scan results in batches; redrawing for every single find would stutter."""
         if self.caches_changed:
             self.caches_changed = False
-            self._show_scan_results()
-
-    def _show_scan_results(self) -> None:
-        """Keep the biggest folder selected while results stream in, until the user picks a row."""
-        table = self.cache_table
-        untouched_by_user = selected_key(table) == self.auto_selected
-        table.loading = False
-        self._show_caches()
-        if untouched_by_user:
-            table.move_cursor(row=0)
-            self.auto_selected = selected_key(table)
+            self.cache_table.loading = False
+            self._show_caches()
 
     @on(ScanFinished)
     def _scan_finished(self, event: ScanFinished) -> None:
         if event.scan_id == self.scan_id:
             self.scanning = False
             self.scan_seconds = event.seconds
-            self._show_scan_results()
+            self.cache_table.loading = False
+            self._show_caches()
 
     @on(DockerChecked)
     def _docker_checked(self, event: DockerChecked) -> None:
