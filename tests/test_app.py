@@ -207,7 +207,7 @@ def test_the_biggest_folder_starts_selected_even_when_found_last(root):
         main.caches = everything
         main.post_message(app_module.ScanFinished(main.scan_id, 0.1))
         await pilot.pause()
-        assert "big" in main._selected_cache().path
+        assert "/big/" in main._selected_cache().path
 
         await pilot.press("tab", "down")
         await pilot.pause()
@@ -216,7 +216,7 @@ def test_the_biggest_folder_starts_selected_even_when_found_last(root):
 
         await pilot.press("r")
         await until(pilot, lambda: not main.scanning)
-        assert "big" in main._selected_cache().path
+        assert "/big/" in main._selected_cache().path
 
     drive(root, scenario)
 
