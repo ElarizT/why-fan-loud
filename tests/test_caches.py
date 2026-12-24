@@ -129,6 +129,22 @@ def test_check_root(root):
             check_root(bad)
 
 
+@pytest.mark.parametrize("real", ["/private/etc", "/Applications/Some.app/Contents", "/Library/Developer"])
+def test_check_root_refuses_macos_system_folders(monkeypatch, real):
+    # On macOS /etc is a link to /private/etc. Faked here so the rule is tested on Linux too.
+    monkeypatch.setattr(os.path, "realpath", lambda path: real)
+    monkeypatch.setattr(os.path, "isdir", lambda path: True)
+    with pytest.raises(ValueError, match="system folder"):
+        check_root("/etc")
+
+
+def test_home_folders_are_skipped_when_home_is_a_link(root, monkeypatch):
+    make(root, "real/go/pkg/tool/node_modules/a.js", "real/code/node_modules/a.js")
+    os.symlink(os.path.join(root, "real"), os.path.join(root, "home"))
+    monkeypatch.setenv("HOME", os.path.join(root, "home"))
+    assert set(found(check_root("~"))) == {"code/node_modules"}
+
+
 # -- deleting ---------------------------------------------------------------- #
 
 

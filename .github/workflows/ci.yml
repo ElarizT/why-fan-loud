@@ -33,6 +33,7 @@ jobs:
       - run: pip install -e . "pytest>=8"
       - run: pytest -ra
       - name: Find a real dev server and a real cache folder
+        if: ${{ !cancelled() }} # show both results even when a test fails
         run: |
           mkdir -p "$RUNNER_TEMP/code/shop/node_modules/left-pad"
           echo '{"name": "shop"}' > "$RUNNER_TEMP/code/shop/package.json"
