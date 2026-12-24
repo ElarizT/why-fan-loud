@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e . "pytest>=8"
+      - run: pytest -ra
+      - name: Find a real dev server and a real cache folder
+        run: |
+          mkdir -p "$RUNNER_TEMP/code/shop/node_modules/left-pad"
+          echo '{"name": "shop"}' > "$RUNNER_TEMP/code/shop/package.json"
+          head -c 5000000 /dev/zero > "$RUNNER_TEMP/code/shop/node_modules/left-pad/index.js"
+          cd "$RUNNER_TEMP/code/shop"
+          python -m http.server 5173 &
+          server=$!
+          sleep 2
+          why-fan-loud --scan --path "$RUNNER_TEMP/code" | tee "$RUNNER_TEMP/scan.txt"
+          kill "$server"
+          grep -q ":5173" "$RUNNER_TEMP/scan.txt"
+          grep -q "node_modules" "$RUNNER_TEMP/scan.txt"
