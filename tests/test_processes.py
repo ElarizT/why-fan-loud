@@ -227,6 +227,30 @@ def stubborn():
     child.stdout.close()
 
 
+@pytest.fixture
+def listener():
+    child = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import socket, time; s = socket.create_server(('127.0.0.1', 0));"
+            "print(s.getsockname()[1], flush=True); time.sleep(60)",
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    yield child, int(child.stdout.readline())  # it prints the port once it is listening
+    child.kill()
+    child.wait()
+    child.stdout.close()
+
+
+@not_root
+def test_shows_the_port_a_process_listens_on(listener):
+    child, port = listener
+    assert info_for(child.pid).ports == (port,)
+
+
 @not_root
 def test_stop_really_stops_and_counts_ram(sleeper):
     info = info_for(sleeper.pid)

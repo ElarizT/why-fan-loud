@@ -41,7 +41,7 @@ jobs:
           cd "$RUNNER_TEMP/code/shop"
           python -m http.server 5173 &
           server=$!
-          sleep 2
+          curl -s -o /dev/null --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:5173/
           why-fan-loud --scan --path "$RUNNER_TEMP/code" | tee "$RUNNER_TEMP/scan.txt"
           kill "$server"
           grep -q ":5173" "$RUNNER_TEMP/scan.txt"
